@@ -1,0 +1,45 @@
+# Main experiment, neural model: 2-hidden-layer ReLU MLP (64, 32) + DeepSHAP. 8 datasets x 10 seeds.
+# Same data, contamination, treatments and metrics as configs/main_v2.yaml; only the model and explainer change.
+#   python -m src.run --config configs/main_mlp_v2.yaml --jobs 4
+#   python -m src.analyze --run results/main_mlp_v2 --lang en
+# Needs torch (shap.DeepExplainer runs on an equivalent PyTorch network).
+# MLP hyperparameters: src/mlp.py, MLP_DEFAULT; model_params below overrides them.
+run_name: main_mlp_v2
+backend: mlp
+datasets: [adult, bank_marketing, breast_cancer, diabetes, california, concrete, energy_efficiency, bike_sharing]
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+split: {test: 0.3, val: 0.0}
+hparams: default
+reseed_baseline: true          # one extra clean model per seed with a different init seed: the "retraining only" baseline
+model_params:
+  early_stopping: true
+  clip_inputs: true            # false = the MLP extrapolates on test values outside the training range
+
+contamination:
+  types: [cellwise, rowwise, multivariate]
+  rates: [0.0, 0.02, 0.05, 0.10, 0.20]   # 0.0 = no contamination: treatment applied to clean data
+  k_iqr: 6
+  rowwise_frac_features: 0.5
+
+treatments: [none, winsor, iqr_drop, iqr_median, iforest, lof]
+treatment_params:
+  winsor: {lower: 0.01, upper: 0.99}
+  iqr_drop: {k: 1.5}
+  iqr_median: {k: 1.5}
+  iforest: {n_estimators: 200}       # contamination="auto", random_state = seed
+  lof: {n_neighbors: 20}             # contamination="auto"
+
+shap:
+  feature_perturbation: interventional   # used by the XGBoost backend only
+  deep_impl: shap                        # shap.DeepExplainer; "numpy" = same algorithm written out (no torch needed)
+  n_background:                      # drawn from the clean training set, fixed per dataset x seed
+    default: 500
+    adult: 1000
+    bank_marketing: 1000
+    breast_cancer: all
+  n_explain: 500
+
+analysis:
+  discordance:
+    main: [0.3333, 0.6667]
+    sensitivity: [[0.25, 0.75]]

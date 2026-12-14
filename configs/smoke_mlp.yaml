@@ -1,0 +1,32 @@
+# Quick check of the MLP + DeepSHAP backend on two small real datasets, one seed (a few minutes).
+# Downloads Pima Diabetes (OpenML) and Concrete (UCI) on first use.
+#   python -m src.run --config configs/smoke_mlp.yaml --jobs 2
+#   python -m src.analyze --run results/smoke_mlp --lang en
+run_name: smoke_mlp
+backend: mlp
+datasets: [diabetes, concrete]
+seeds: [0]
+split: {test: 0.3, val: 0.0}
+hparams: default
+reseed_baseline: true
+model_params: {early_stopping: true, clip_inputs: true}   # as in the main MLP config
+contamination:
+  types: [cellwise, rowwise, multivariate]
+  rates: [0.0, 0.05]
+  k_iqr: 6
+  rowwise_frac_features: 0.5
+treatments: [none, winsor, iqr_drop, iqr_median, iforest, lof]
+treatment_params:
+  winsor: {lower: 0.01, upper: 0.99}
+  iqr_drop: {k: 1.5}
+  iqr_median: {k: 1.5}
+  iforest: {n_estimators: 200}
+  lof: {n_neighbors: 20}
+shap:
+  deep_impl: shap
+  n_background: {default: 500}
+  n_explain: 500
+analysis:
+  discordance:
+    main: [0.3333, 0.6667]
+    sensitivity: [[0.25, 0.75]]

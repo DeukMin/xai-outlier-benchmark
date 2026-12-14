@@ -1,0 +1,14 @@
+# Minimum versions. Exact versions used for the reported results: requirements-lock.txt
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+scikit-learn>=1.3
+xgboost>=2.0
+shap>=0.45
+torch>=2.2          # MLP backend only (shap.DeepExplainer)
+matplotlib>=3.7
+pyyaml>=6.0
+joblib>=1.3
+ucimlrepo>=0.0.7    # downloads the UCI datasets
+openpyxl>=3.1       # optional: coloured Excel version of the T6 tables
+pytest>=7.0
