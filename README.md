@@ -2,9 +2,17 @@
 
 ## Introduction
 
-This repository contains the code for the manuscript "Predictive and Explanation Robustness under Outlier Contamination" (in preparation).
+This repository contains the code for the manuscript "Predictive Recovery and SHAP Preservation Under Outlier Treatment" (in preparation).
 
 The benchmark measures how outliers in the training data, and the treatments commonly used to remove them, change two things: the predictions of a model and its SHAP explanations. A clean model is trained and explained first. The training set is then contaminated with cellwise, rowwise or multivariate outliers at rates of 0–20%, cleaned with one of six treatments (none, winsorization, IQR filtering, IQR median replacement, Isolation Forest, Local Outlier Factor) and the model is retrained. Predictions and SHAP values of the retrained model are compared with those of the clean model on the same clean test set. Two model–explainer pairs are covered: XGBoost with interventional TreeSHAP, and a two-hidden-layer MLP with DeepSHAP.
+
+## Findings
+
+1. **Treatment effectiveness is pipeline-dependent.** IQR-based median replacement jointly improves prediction and attribution agreement in 46 of 94 complete MLP conditions, but in only 3 XGBoost conditions. On Concrete under 20% cellwise contamination, it reduces the MLP's relative RMSE deterioration from 142.6% to 22.0% and its SHAP deviation from 90.5% to 51.8%, while the same treatment worsens both for XGBoost (32.0% to 55.5% and 35.0% to 42.5%).
+2. **Attribution deviation depends on retraining variability and reference-model quality.** A second clean MLP fit with a different seed already moves DeepSHAP values; untreated contamination exceeds this retraining deviation in 29 of 30 California comparisons but only 6 of 30 Breast Cancer comparisons. A better-predicting model can also agree less with a weak reference: on one Diabetes split, IQR-Median raises AUROC from 0.649 to 0.827 (clean reference: 0.695) while SHAP deviation rises from 62.4% to 397.3%.
+3. **Joint improvements do not guarantee preservation of the most important feature.** On Concrete under 20% cellwise contamination, IQR-Median improves both RMSE and SHAP deviation for the MLP in every split, yet Age replaces Cement as the leading feature in all ten. On California, 2% multivariate contamination changes the XGBoost leader from Latitude to MedInc in all ten splits, with a mean RMSE change of only 1.1%.
+
+Predictive recovery, attribution preservation and feature-level agreement are therefore distinct objectives when choosing an outlier treatment.
 
 ## About this repository
 
